@@ -34,7 +34,7 @@
         </ul>
       </li>
       <li><strong>Anexar no sistema (no notebook):</strong> Aguarde alguns segundos até o arquivo aparecer na pasta <strong>"Entrada_Documentos"</strong> do notebook (ícone verde de visto). Preencha os dados do paciente e, no campo de anexo, selecione o documento recém-escaneado nessa pasta.</li>
-      <li><strong>Declaração e Termo (LGPD):</strong> Clique em <em>"Baixar ficha/termo para assinar (PDF)"</em> para imprimir e colher a assinatura do paciente, se necessário.</li>
+      <li><strong>Termo de Consentimento (LGPD) em papel:</strong> Entregue ao paciente a folha impressa do termo (<em>modelos/Termo-LGPD-Fibrodiv-para-imprimir.pdf</em>) para ler, marcar, preencher e assinar. Anote o Nº da ficha na folha e arquive o original assinado na pasta física da Fibrodiv.</li>
       <li><strong>Salvar e fazer backup:</strong> Clique em <em>"Salvar na pasta do paciente + PDF único"</em>. Copie semanalmente a pasta de cadastros para o <strong>pendrive exclusivo da Fibrodiv</strong>.</li>
     </ol>
   </details>
@@ -357,23 +357,6 @@
         <strong>Cuidado de Segurança e Privacidade (LGPD):</strong>
         Se você usou o próprio celular para fotografar/escanear documentos do paciente, <strong>apague as fotos da galeria e da lixeira do celular</strong> imediatamente após anexá-las aqui no notebook da Fibrodiv.
       </div>
-    </fieldset>
-
-    <fieldset>
-      <legend><span class="step-num">5</span>Declaração de Veracidade e Termo de Consentimento (LGPD)</legend>
-      <div class="term" id="termo"></div>
-
-      <label class="check" for="aceite_veracidade">
-        <input type="checkbox" id="aceite_veracidade" aria-describedby="e-aceite_veracidade" required>
-        <span>“Afirmo ser verdadeiras as informações passadas acima.” (Declaração constante na ficha de cadastro da Fibrodiv.mg)</span>
-      </label>
-      <p class="err" id="e-aceite_veracidade" role="alert"></p>
-
-      <label class="check" for="aceite">
-        <input type="checkbox" id="aceite" aria-describedby="e-aceite" required>
-        <span>O(a) paciente (ou responsável legal) leu e aceitou o termo de consentimento para armazenamento local dos seus dados pessoais e de saúde.</span>
-      </label>
-      <p class="err" id="e-aceite" role="alert"></p>
 
       <label class="check" for="check-celular">
         <input type="checkbox" id="check-celular">
@@ -383,7 +366,6 @@
 
     <div class="actions">
       <button type="button" class="primary" id="b-salvar-pasta">Salvar na pasta do paciente + PDF único</button>
-      <button type="button" class="secondary" id="b-termo">Baixar ficha/termo para assinar (PDF)</button>
     </div>
     <p class="hint" style="margin-top:8px">
       Dica operacional: Ao clicar em <strong>"Salvar na pasta do paciente + PDF único"</strong>, selecione a pasta raiz de cadastros. O sistema criará/atualizará a pasta do paciente com <code>dados-paciente.json</code>, a ficha em TXT, a ficha completa em PDF único e todas as imagens/PDFs anexados.
@@ -594,29 +576,6 @@ UFS.forEach(uf => {
 $("estado").value = "MG";
 $("data_cadastro").value = hojeIso();
 
-/* Termo de consentimento + Declaração de veracidade da Ficha */
-function termoTexto() {
-  const nome = $("nome").value.trim() || "[nome do paciente]";
-  const cpf = $("cpf").value.trim() || "[CPF]";
-  const rg = $("rg").value.trim() || "[RG]";
-  const dataCad = formataDataBr($("data_cadastro").value || hojeIso());
-  return (
-    "DECLARAÇÃO DE VERACIDADE E TERMO DE CONSENTIMENTO (LGPD) — FIBRODIV.MG\n\n" +
-    `Eu, ${nome}, RG ${rg}, CPF ${cpf}, declaro estar ciente e concordar que meus dados pessoais ` +
-    "(nome, telefone, data de nascimento, idade, sexo, RG, CPF, Cartão SUS, e-mail, endereço, filiação, responsável e profissão) " +
-    "e meus dados de saúde (acompanhamento médico, medicamentos de uso constante, hábitos de saúde, observações, documentos e receitas escaneadas) " +
-    "sejam coletados e armazenados localmente pela instituição Fibrodiv.mg (“Juntos na dor, unidos na força”), " +
-    "exclusivamente para fins de cadastro, atendimento e acompanhamento, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).\n\n" +
-    "Estou ciente de que posso, a qualquer momento, solicitar acesso, atualização, correção ou exclusão dos meus dados e revogar este consentimento.\n\n" +
-    "“Afirmo ser verdadeiras as informações passadas acima.”\n" +
-    `Data: ${dataCad}`
-  );
-}
-
-function atualizaTermo() {
-  $("termo").textContent = termoTexto();
-}
-
 /* Máscaras de entrada */
 function mascaraCpf(valor) {
   const digitos = valor.replace(/\D/g, "").slice(0, 11);
@@ -652,7 +611,6 @@ $("cpf").addEventListener("input", e => {
   e.target.value = mascaraCpf(e.target.value);
   limpaErroCampo("cpf");
   limpaErroCampo("ficha_num");
-  atualizaTermo();
   atualizarSugestaoFichaPlaceholder();
 });
 
@@ -662,7 +620,6 @@ $("ficha_num").addEventListener("input", () => {
 
 $("rg").addEventListener("input", () => {
   limpaErroCampo("rg");
-  atualizaTermo();
 });
 
 $("cartao_sus").addEventListener("input", e => {
@@ -681,10 +638,7 @@ $("tel_resp1").addEventListener("input", e => {
 
 $("nome").addEventListener("input", () => {
   limpaErroCampo("nome");
-  atualizaTermo();
 });
-
-$("data_cadastro").addEventListener("change", atualizaTermo);
 
 $("nascimento").addEventListener("change", () => {
   limpaErroCampo("nascimento");
@@ -695,7 +649,7 @@ $("nascimento").addEventListener("change", () => {
   }
 });
 
-["idade", "sexo", "nome_mae", "estado", "cidade", "bairro", "rua", "numero", "aceite_veracidade", "aceite"].forEach(id => {
+["idade", "sexo", "nome_mae", "estado", "cidade", "bairro", "rua", "numero"].forEach(id => {
   $(id).addEventListener("change", () => limpaErroCampo(id));
   $(id).addEventListener("input", () => limpaErroCampo(id));
 });
@@ -840,11 +794,7 @@ const REGRAS_VALIDACAO = {
   med_constante: () => obterRadio("med_constante") ? "" : "Marque se toma medicamento constante (Sim ou Não).",
   bebe: () => obterRadio("bebe") ? "" : "Marque a opção para 'Bebe?'.",
   fuma: () => obterRadio("fuma") ? "" : "Marque a opção para 'Fuma?'.",
-  dep_quimico: () => obterRadio("dep_quimico") ? "" : "Marque a opção para 'É dependente químico?'.",
-  aceite_veracidade: () => $("aceite_veracidade").checked
-    ? "" : "Confirme a declaração de veracidade das informações.",
-  aceite: () => $("aceite").checked
-    ? "" : "Confirme o aceite do termo de consentimento (LGPD)."
+  dep_quimico: () => obterRadio("dep_quimico") ? "" : "Marque a opção para 'É dependente químico?'."
 };
 
 function validaCampos(campos) {
@@ -942,8 +892,6 @@ function exportarDadosJson() {
     atualizadoEmBr: hoje(),
     campos: {},
     radios: {},
-    aceiteVeracidade: $("aceite_veracidade").checked,
-    aceiteTermo: $("aceite").checked,
     confirmouExclusaoCelular: $("check-celular").checked,
     arquivos: arquivosPorGrupo
   };
@@ -970,15 +918,10 @@ function carregarDadosNoFormulario(dados) {
       }
     });
   }
-  $("aceite_veracidade").checked = dados.aceiteVeracidade !== undefined ? Boolean(dados.aceiteVeracidade) : Boolean(dados.aceiteTermo);
-  $("aceite").checked = Boolean(dados.aceiteTermo);
   $("check-celular").checked = Boolean(dados.confirmouExclusaoCelular);
   if (dados.campos && dados.campos.ficha_num) {
     registrarNumeroFicha(dados.campos.ficha_num, dados.campos.cpf);
   }
-  limpaErroCampo("aceite_veracidade");
-  limpaErroCampo("aceite");
-  atualizaTermo();
   atualizarSugestaoFichaPlaceholder();
 }
 
@@ -1018,9 +961,6 @@ function fichaTexto() {
   return (
     texto +
     "\n----------------------------------------\n" +
-    termoTexto() +
-    "\nDeclaração de veracidade confirmada: sim\n" +
-    "Aceite LGPD registrado: sim\n" +
     `Fotos apagadas do celular do voluntário: ${$("check-celular").checked ? "confirmado" : "não marcado"}\n`
   );
 }
@@ -1255,7 +1195,7 @@ function baixarPdf(bytes, nomeArquivo) {
 }
 
 function defineBotoesDesabilitados(desabilitado) {
-  ["b-salvar-pasta", "b-termo", "b-abrir-pasta", "b-limpar"].forEach(id => {
+  ["b-salvar-pasta", "b-abrir-pasta", "b-limpar"].forEach(id => {
     $(id).disabled = desabilitado;
   });
 }
@@ -1274,13 +1214,9 @@ async function gerarBytesFichaPdf() {
   GRUPOS_ARQUIVOS.forEach(([id, rotulo]) => {
     w.texto(`${rotulo}: ${nomesArquivos(id).join(", ")}`, { tam: 9.5, gap: 3 });
   });
-
-  w.novaPagina();
   w.texto(
-    `${termoTexto()}\n\n` +
-    "Declaração de veracidade confirmada: sim\n" +
-    "Aceite LGPD registrado no sistema: sim\n" +
-    `Verificação de exclusão de fotos do celular do voluntário: ${$("check-celular").checked ? "Confirmado" : "Não marcado"}`
+    `Verificação de exclusão de fotos do celular do voluntário: ${$("check-celular").checked ? "Confirmado" : "Não marcado"}`,
+    { tam: 9.5, gap: 3 }
   );
 
   const falhas = [];
@@ -1534,49 +1470,10 @@ $("b-limpar").addEventListener("click", () => {
   Object.keys(REGRAS_VALIDACAO).forEach(limpaErroCampo);
   $("status-pasta").textContent = "Nenhuma pasta aberta (novo cadastro)";
   $("status-pasta").classList.remove("active");
-  atualizaTermo();
   atualizarSugestaoFichaPlaceholder();
   exibeMensagem("Formulário limpo para um novo cadastro.");
 });
 
-/* Baixar Ficha + Termo de Consentimento para imprimir e colher assinatura física */
-$("b-termo").addEventListener("click", async () => {
-  if (!validaCampos(["ficha_num", "nome", "cpf"])) {
-    exibeMensagem("Verifique Nome completo, CPF e Número da Ficha antes de gerar o PDF.", "err");
-    return;
-  }
-  const numFichaDefinido = garantirNumeroFichaUnico();
-  if (!numFichaDefinido) return;
-  registrarNumeroFicha(numFichaDefinido, $("cpf").value);
-  atualizarSugestaoFichaPlaceholder();
-
-  defineBotoesDesabilitados(true);
-
-  try {
-    const { doc, fonte, negrito } = await criaContextoPdf();
-    const M = 50;
-    const w = criaEscritorPdf(doc, fonte, negrito, M);
-
-    desenhaCabecalhoFichaPdf(w);
-    desenhaCorpoFichaPdf(w);
-    w.linhaHorizontal(10);
-    w.texto("TERMO DE CONSENTIMENTO (LGPD - Lei nº 13.709/2018)", { tam: 11, bold: true, gap: 4 });
-    w.texto(
-      "Autorizo o armazenamento local dos meus dados pessoais e de saúde acima informados, bem como das cópias de documentos e receitas médicas, pela instituição Fibrodiv.mg, exclusivamente para fins de cadastro, atendimento e acompanhamento, podendo solicitar acesso, alteração ou exclusão a qualquer momento.",
-      { tam: 9.5, gap: 14 }
-    );
-    desenhaAssinaturaFichaPdf(w, M);
-
-    baixarPdf(await doc.save(), `ficha-${numFichaDefinido}-termo-assinatura-${slugNome()}.pdf`);
-    exibeMensagem(`Ficha Nº ${numFichaDefinido} / Termo em PDF baixado. Imprima e colete a assinatura do paciente.`);
-  } catch (err) {
-    exibeMensagem(`Erro ao gerar o PDF: ${err.message}`, "err");
-  } finally {
-    defineBotoesDesabilitados(false);
-  }
-});
-
-atualizaTermo();
 atualizarSugestaoFichaPlaceholder();
 </script>
 </body>

@@ -359,9 +359,10 @@
       </div>
 
       <label class="check" for="check-celular">
-        <input type="checkbox" id="check-celular">
+        <input type="checkbox" id="check-celular" aria-describedby="e-check-celular" required>
         <span>Confirmo que nenhuma foto de documento/receita deste paciente permaneceu salva no celular do voluntário utilizado no atendimento.</span>
       </label>
+      <p class="err" id="e-check-celular" role="alert"></p>
     </fieldset>
 
     <div class="actions">
@@ -649,7 +650,7 @@ $("nascimento").addEventListener("change", () => {
   }
 });
 
-["idade", "sexo", "nome_mae", "estado", "cidade", "bairro", "rua", "numero"].forEach(id => {
+["idade", "sexo", "nome_mae", "estado", "cidade", "bairro", "rua", "numero", "check-celular"].forEach(id => {
   $(id).addEventListener("change", () => limpaErroCampo(id));
   $(id).addEventListener("input", () => limpaErroCampo(id));
 });
@@ -794,7 +795,9 @@ const REGRAS_VALIDACAO = {
   med_constante: () => obterRadio("med_constante") ? "" : "Marque se toma medicamento constante (Sim ou Não).",
   bebe: () => obterRadio("bebe") ? "" : "Marque a opção para 'Bebe?'.",
   fuma: () => obterRadio("fuma") ? "" : "Marque a opção para 'Fuma?'.",
-  dep_quimico: () => obterRadio("dep_quimico") ? "" : "Marque a opção para 'É dependente químico?'."
+  dep_quimico: () => obterRadio("dep_quimico") ? "" : "Marque a opção para 'É dependente químico?'.",
+  "check-celular": () => $("check-celular").checked
+    ? "" : "Confirme que nenhuma foto do paciente permaneceu salva no celular do voluntário."
 };
 
 function validaCampos(campos) {
